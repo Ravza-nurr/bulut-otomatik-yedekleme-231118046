@@ -1,0 +1,15 @@
+# Ortam değişkenleri ve gizli anahtarlar
+.env
+
+# Python sanal ortam ve önbellek dosyaları
+venv/
+__pycache__/
+*.py[cod]
+
+# Geçici yedek dosyaları ve test veritabanları
+backups/
+restored/
+*.zip
+*.tar.gz
+*.db
+*.log
