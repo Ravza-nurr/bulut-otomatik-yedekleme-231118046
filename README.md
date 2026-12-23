@@ -3,18 +3,21 @@
 **Ders:** Bulut Bilişim  
 **Proje No:** 4 - Otomatik Yedekleme Servisi  
 **Öğrenci No:** 231118046  
+**GitHub Deposu:** https://github.com/Ravza-nurr/bulut-otomatik-yedekleme-231118046  
 
-## Proje Amacı
-Yerel sistemdeki veritabanı ve kritik dosyaların belirlenen zaman aralıklarında otomatik olarak sıkıştırılıp AWS S3 nesne depolama servisine yedeklenmesi, eski yedeklerin S3 Yaşam Döngüsü (Lifecycle) kuralları ile otomatik temizlenmesi ve ihtiyaç halinde yedeklerin bütünlük doğrulaması (SHA-256) yapılarak geri yüklenmesi.
+---
 
-## Kullanılan Teknolojiler
-- **Programlama Dili:** Python 3
-- **Bulut Depolama:** Amazon Web Services (AWS) S3
-- **Bulut SDK:** Boto3
-- **Güvenlik:** AWS IAM (En Az Yetki Prensibi), `.env` gizli anahtar yönetimi, S3 Block Public Access
+## 1. Projenin Amacı ve Kapsamı
+Bu proje, yerel sistemde bulunan veritabanı (`uygulama.db`) ve kritik dosyaların belirlenen zaman aralıklarında otomatik olarak sıkıştırılıp **Amazon Web Services (AWS) S3** nesne depolama servisine yedeklenmesini sağlar. Sistem; veri bütünlüğünü garanti altına almak için **SHA-256** özet (hash) doğrulaması uygular, eski yedekleri **S3 Yaşam Döngüsü (Lifecycle) kuralları** ile otomatik temizler ve ihtiyaç duyulduğunda yedeklerin buluttan indirilip doğrulanarak geri yüklenmesini (restore) gerçekleştirir.
 
-## Kurulum Adımları
-1. Depoyu klonlayın:
-   ```bash
-   git clone <REPO_LINKI>
-   cd bulut-otomatik-yedekleme-231118046
+## 2. Sistem Mimarisi
+
+```mermaid
+flowchart LR
+    A[Yerel Veritabanı<br/>uygulama.db] --> B[Python Yedekleme Motoru<br/>backup.py]
+    S[Zamanlayıcı<br/>scheduler.py] -->|Periyodik Tetikleme| B
+    B -->|ZIP Sıkıştırma & SHA-256| C[AWS IAM Kimlik Doğrulama<br/>.env Gizli Anahtar]
+    C -->|HTTPS / Boto3| D[(AWS S3 Bucket<br/>Private - Public Access Blocked)]
+    D --> E[Lifecycle Kuralı<br/>7 Gün Sonra Otomatik Silme]
+    D -->|İndirme & SHA-256 Doğrulama| F[Geri Yükleme Betiği<br/>restore.py]
+    F --> G[Doğrulanmış Veritabanı<br/>restored/uygulama.db]
